@@ -3,22 +3,20 @@
    Data extraction rules for Android 12+ (API 31+).
 
    Two scenarios are handled here:
-   1. CLOUD BACKUP — what gets backed up to Google's servers
-   2. DEVICE TRANSFER — what gets transferred when user switches phones
+   1. CLOUD BACKUP: what gets backed up to Google's servers
+   2. DEVICE TRANSFER: what gets transferred when user switches phones
 
    Same logic as backup_rules.xml (Android 11-), but with modern API:
-   - Include settings + download history DB
-   - Exclude actual downloaded media files (too large)
-   - Exclude cache/temp
+   Include settings + download history DB
+   Exclude actual downloaded media files (too large)
+   Exclude cache/temp
 -->
 <data-extraction-rules>
 
-    <!-- ============================================================
-         CLOUD BACKUP
-         ============================================================ -->
+    <!-- CLOUD BACKUP -->
     <cloud-backup>
 
-        <!-- ---------- INCLUDE ---------- -->
+        <!-- INCLUDE -->
         <include
             domain="file"
             path="datastore/" />
@@ -39,7 +37,7 @@
             domain="sharedpref"
             path="." />
 
-        <!-- ---------- EXCLUDE ---------- -->
+        <!-- EXCLUDE -->
         <!-- Downloaded media (too large, user can re-download) -->
         <exclude
             domain="external"
@@ -78,13 +76,10 @@
 
     </cloud-backup>
 
-    <!-- ============================================================
-         DEVICE-TO-DEVICE TRANSFER
-         When user switches phones, include only essential app data.
-         ============================================================ -->
+    <!-- DEVICE-TO-DEVICE TRANSFER -->
     <device-transfer>
 
-        <!-- ---------- INCLUDE ---------- -->
+        <!-- INCLUDE -->
         <include
             domain="file"
             path="datastore/" />
@@ -105,7 +100,7 @@
             domain="sharedpref"
             path="." />
 
-        <!-- ---------- EXCLUDE ---------- -->
+        <!-- EXCLUDE -->
         <exclude
             domain="external"
             path="Download/VideoDownloader/" />
