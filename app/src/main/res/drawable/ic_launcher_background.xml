@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Adaptive launcher icon — BACKGROUND layer.
+   Premium purple → blue gradient (matches brand identity).
+
+   Uses a diagonal linear gradient with a subtle radial glow
+   so it never looks flat.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- ============================================================
+         BASE GRADIENT (diagonal: purple → indigo → blue)
+         ============================================================ -->
+    <path
+        android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:offset="0.0" android:color="#FF8B5CF6" />
+                <item android:offset="0.45" android:color="#FF6366F1" />
+                <item android:offset="1.0" android:color="#FF3B82F6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ============================================================
+         RADIAL GLOW (top-left, soft white highlight)
+         ============================================================ -->
+    <path
+        android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="18"
+                android:centerY="18"
+                android:gradientRadius="80">
+                <item android:offset="0.0" android:color="#66FFFFFF" />
+                <item android:offset="0.6" android:color="#1AFFFFFF" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ============================================================
+         BOTTOM-RIGHT DARK VIGNETTE (adds depth)
+         ============================================================ -->
+    <path
+        android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="108"
+                android:centerY="108"
+                android:gradientRadius="90">
+                <item android:offset="0.0" android:color="#33000000" />
+                <item android:offset="1.0" color="#00000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ============================================================
+         DECORATIVE SUBTLE WAVE (top-right accent)
+         ============================================================ -->
+    <path
+        android:pathData="M60,0 C80,20 100,15 108,25 L108,0 Z"
+        android:fillColor="#22FFFFFF" />
+
+    <!-- ============================================================
+         DECORATIVE SUBTLE WAVE (bottom-left accent)
+         ============================================================ -->
+    <path
+        android:pathData="M0,88 C15,80 25,95 40,108 L0,108 Z"
+        android:fillColor="#1AFFFFFF" />
+
+</vector>
