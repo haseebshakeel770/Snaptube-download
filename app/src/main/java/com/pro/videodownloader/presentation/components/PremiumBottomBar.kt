@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.weight // ✅ Added Import
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -147,7 +146,6 @@ private fun BottomBarItem(
 
     val interaction = remember { MutableInteractionSource() }
 
-    // ✅ FIX: Box ke bajaye Row use kiya gaya hai taake 'weight' sahi kaam kare
     Row(
         modifier = Modifier.weight(1f),
         horizontalArrangement = Arrangement.Center,
