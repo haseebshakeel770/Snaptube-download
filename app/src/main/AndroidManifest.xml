@@ -54,7 +54,7 @@
         android:largeHeap="true"
         tools:targetApi="34">
 
-        <!-- AdMob App ID (test ID — replace with your real ID) -->
+        <!-- AdMob App ID (test ID — replace with your real ID in production) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
@@ -91,13 +91,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Video Player Activity -->
-        <activity
-            android:name=".presentation.player.PlayerActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
-            android:theme="@style/Theme.VideoDownloader.Player"
-            android:launchMode="singleTop" />
+        <!-- NOTE: PlayerActivity has been removed. 
+             The video player is now implemented as a Compose Screen (PlayerScreen.kt) 
+             and is handled by the main AppNavigation. -->
 
         <!-- Download Service (foreground) -->
         <service
