@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width // ✅ Added Import
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +60,6 @@ import com.pro.videodownloader.ui.theme.BrandBlue
 import com.pro.videodownloader.ui.theme.BrandPurple
 import com.pro.videodownloader.ui.theme.Dimens
 import com.pro.videodownloader.utils.Constants
-import com.pro.videodownloader.utils.guessExtension
 import com.pro.videodownloader.utils.isAudioUrl
 import com.pro.videodownloader.utils.isSupportedMediaUrl
 import com.pro.videodownloader.utils.isValidUrl
@@ -70,16 +68,6 @@ import com.pro.videodownloader.utils.suggestFileName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * ============================================================
- * AnalysisScreen — Link analysis & format selection
- * ============================================================
- * Flow:
- *  1. Validate URL
- *  2. Show analysis loading animation
- *  3. Display detected metadata (type, quality options)
- *  4. User picks quality + format, starts download
- */
 @Composable
 fun AnalysisScreen(
     url: String,
@@ -95,17 +83,13 @@ fun AnalysisScreen(
     var isVideo by remember { mutableStateOf(false) }
     var isAudio by remember { mutableStateOf(false) }
     
-    // Selected quality & format
     var selectedQuality by remember { mutableStateOf(Constants.QUALITY_720P) }
     var selectedAudioFormat by remember { mutableStateOf("mp3") }
     
     var isDownloading by remember { mutableStateOf(false) }
 
-    // ============================================================
-    // VALIDATE & ANALYZE LINK
-    // ============================================================
     LaunchedEffect(url) {
-        delay(1200L) // Simulate network analysis time for premium feel
+        delay(1200L) 
         
         if (url.isBlank() || !url.isValidUrl()) {
             errorMessage = "Invalid URL. Please check and try again."
@@ -122,7 +106,6 @@ fun AnalysisScreen(
         isVideo = url.isVideoUrl()
         isAudio = url.isAudioUrl()
 
-        // If audio, default to audio selection
         if (isAudio) {
             selectedQuality = Constants.QUALITY_AUDIO
         }
@@ -130,16 +113,12 @@ fun AnalysisScreen(
         isAnalyzing = false
     }
 
-    // ============================================================
-    // UI LAYOUT
-    // ============================================================
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
     ) {
-        // Top Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -172,9 +151,6 @@ fun AnalysisScreen(
                 item { LoadingOverlay(message = "Analyzing link…") }
             } 
             else if (errorMessage != null) {
-                // ============================================================
-                // ERROR STATE
-                // ============================================================
                 item {
                     Box(
                         modifier = Modifier
@@ -222,11 +198,6 @@ fun AnalysisScreen(
                 }
             } 
             else {
-                // ============================================================
-                // SUCCESS STATE
-                // ============================================================
-                
-                // 1. Metadata Card
                 item {
                     PremiumCard {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -273,7 +244,6 @@ fun AnalysisScreen(
 
                 item { Spacer(Modifier.height(Dimens.spaceXL)) }
 
-                // 2. Video Quality Selection
                 if (isVideo) {
                     item {
                         Text(
@@ -297,7 +267,6 @@ fun AnalysisScreen(
                     item { Spacer(Modifier.height(Dimens.spaceXL)) }
                 }
 
-                // 3. Audio Format Selection (if audio, or if extracting audio)
                 if (isAudio) {
                     item {
                         Text(
@@ -321,7 +290,6 @@ fun AnalysisScreen(
                     item { Spacer(Modifier.height(Dimens.spaceXL)) }
                 }
 
-                // 4. Download Button
                 item {
                     GradientButton(
                         text = if (isAudio) "Download Audio" else "Download Video",
@@ -341,7 +309,7 @@ fun AnalysisScreen(
                                         isAudioOnly = isAudioOnly,
                                         quality = selectedQuality
                                     )
-                                    delay(500L) // short delay to show loading state
+                                    delay(500L)
                                     onDownloadStarted()
                                 } catch (e: Exception) {
                                     isDownloading = false
