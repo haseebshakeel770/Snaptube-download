@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.weight // ✅ Yeh import add kiya gaya hai
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,12 +52,6 @@ import com.pro.videodownloader.ui.theme.BrandPurple
  * ============================================================
  * PremiumBottomBar — Glassy animated bottom navigation
  * ============================================================
- *
- * Design:
- *  - Floating rounded card with blur + border
- *  - Each item has an animated pill indicator when selected
- *  - Icon color animates; label fades in only when selected
- *  - Purple→blue gradient glow under the active item
  */
 @Composable
 fun PremiumBottomBar(
@@ -209,9 +203,6 @@ private fun BottomBarItem(
     }
 }
 
-/**
- * Tiny helper: is this color dark enough to need a dark-mode surface?
- */
 private fun Color.luminanceIsDark(): Boolean {
     val r = red * 0.299f
     val g = green * 0.587f
