@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "763065645647",
+    "project_id": "videodownloader-3fd74",
+    "storage_bucket": "videodownloader-3fd74.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:763065645647:android:3d3b9a7cf531114b7f883a",
+        "android_client_info": {
+          "package_name": "com.pro.videodownloader"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRXHcumEkH95s_Zk12hBKs5fcZDkqhlAM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
