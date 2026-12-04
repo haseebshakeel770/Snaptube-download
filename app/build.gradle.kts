@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    // ❌ Hata diya gaya hai: id("org.jetbrains.kotlin.plugin.compose")
+    // Compose plugin is not needed for Kotlin 1.9.24
     id("com.google.devtools.ksp")
     id("com.google.gms.google-services")
 }
@@ -61,7 +61,7 @@ android {
         buildConfig = true
     }
 
-    // ✅ Compose Compiler Version add kiya gaya hai (Kotlin 1.9.24 ke liye)
+    // ✅ Compose Compiler Version for Kotlin 1.9.24
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.14"
     }
