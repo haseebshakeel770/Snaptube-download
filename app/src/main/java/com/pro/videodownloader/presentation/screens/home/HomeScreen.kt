@@ -95,7 +95,8 @@ fun HomeScreen(
                 status = DownloadEntity.STATUS_COMPLETED,
                 progress = 100,
                 title = "Interstellar Trailer",
-                quality = "1080p"
+                quality = "1080p",
+                filePath = "/dummy/path.mp4" // ✅ FIX: Added filePath
             ),
             DownloadEntity(
                 id = 2,
@@ -108,7 +109,8 @@ fun HomeScreen(
                 progress = 100,
                 title = "LoFi Beats",
                 quality = "audio",
-                isAudioOnly = true
+                isAudioOnly = true,
+                filePath = "/dummy/path.mp3" // ✅ FIX: Added filePath
             )
         )
     }
