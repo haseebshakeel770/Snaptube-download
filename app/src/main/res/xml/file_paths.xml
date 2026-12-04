@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   FileProvider paths — defines which directories can be shared
+   securely via content:// URIs to other apps.
+
+   This is used when the user taps "Share" on a downloaded video/audio,
+   or "Open" from Downloads screen. Without this, file sharing would
+   throw FileUriExposedException on Android 7+.
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ============================================================
+         EXTERNAL PUBLIC — Downloaded media (primary location)
+         Matches: /storage/emulated/0/Download/VideoDownloader/...
+         ============================================================ -->
+    <external-path
+        name="external_downloads"
+        path="Download/VideoDownloader/" />
+
+    <!-- ============================================================
+         EXTERNAL PUBLIC — Movies (video fallback)
+         Matches: /storage/emulated/0/Movies/VideoDownloader/...
+         ============================================================ -->
+    <external-path
+        name="external_movies"
+        path="Movies/VideoDownloader/" />
+
+    <!-- ============================================================
+         EXTERNAL PUBLIC — Music (audio fallback)
+         Matches: /storage/emulated/0/Music/VideoDownloader/...
+         ============================================================ -->
+    <external-path
+        name="external_music"
+        path="Music/VideoDownloader/" />
+
+    <!-- ============================================================
+         EXTERNAL FILES — App-specific external storage (API 19+)
+         Matches: /storage/emulated/0/Android/data/<pkg>/files/...
+         No permission needed on any API level.
+         ============================================================ -->
+    <external-files-path
+        name="app_external_files"
+        path="." />
+
+    <!-- ============================================================
+         EXTERNAL CACHE — App cache on external storage
+         ============================================================ -->
+    <external-cache-path
+        name="app_external_cache"
+        path="." />
+
+    <!-- ============================================================
+         INTERNAL FILES — App-private internal storage
+         Matches: /data/data/<pkg>/files/...
+         ============================================================ -->
+    <files-path
+        name="internal_files"
+        path="." />
+
+    <!-- ============================================================
+         INTERNAL DOWNLOADS — Custom subfolder inside internal files
+         ============================================================ -->
+    <files-path
+        name="internal_downloads"
+        path="downloads/" />
+
+    <!-- ============================================================
+         INTERNAL CACHE — App-private cache
+         ============================================================ -->
+    <cache-path
+        name="internal_cache"
+        path="." />
+
+</paths>
