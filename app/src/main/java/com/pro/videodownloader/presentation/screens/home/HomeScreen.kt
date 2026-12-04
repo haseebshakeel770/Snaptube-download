@@ -1,9 +1,6 @@
 package com.pro.videodownloader.presentation.screens.home
 
-import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Settings
@@ -64,7 +60,6 @@ import com.pro.videodownloader.ui.theme.BrandBlue
 import com.pro.videodownloader.ui.theme.BrandPurple
 import com.pro.videodownloader.ui.theme.Dimens
 import com.pro.videodownloader.ui.theme.HeroCardGradient
-import com.pro.videodownloader.utils.Constants
 import com.pro.videodownloader.utils.readClipboardText
 
 @Composable
@@ -125,9 +120,7 @@ fun HomeScreen(
             .statusBarsPadding(),
         contentPadding = PaddingValues(bottom = 90.dp)
     ) {
-        // ============================================================
         // TOP BAR
-        // ============================================================
         item {
             Row(
                 modifier = Modifier
@@ -165,9 +158,7 @@ fun HomeScreen(
             }
         }
 
-        // ============================================================
         // HERO CARD (PREMIUM GRADIENT)
-        // ============================================================
         item {
             Box(
                 modifier = Modifier
@@ -178,7 +169,6 @@ fun HomeScreen(
                     .background(HeroCardGradient)
                     .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(24.dp))
             ) {
-                // Aurora glow decoration
                 Box(
                     modifier = Modifier
                         .size(200.dp)
@@ -227,9 +217,7 @@ fun HomeScreen(
 
         item { Spacer(Modifier.height(Dimens.spaceXL)) }
 
-        // ============================================================
         // LINK INPUT
-        // ============================================================
         item {
             Column(modifier = Modifier.padding(horizontal = Dimens.screenPaddingH)) {
                 Text(
@@ -240,7 +228,6 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 
-                // Input Field
                 TextField(
                     value = linkText,
                     onValueChange = { linkText = it },
@@ -320,9 +307,7 @@ fun HomeScreen(
 
         item { Spacer(Modifier.height(Dimens.space3XL)) }
 
-        // ============================================================
         // QUICK ACTIONS
-        // ============================================================
         item {
             Column(modifier = Modifier.padding(horizontal = Dimens.screenPaddingH)) {
                 SectionHeader(title = "Quick Access")
@@ -348,9 +333,7 @@ fun HomeScreen(
 
         item { Spacer(Modifier.height(Dimens.space2XL)) }
 
-        // ============================================================
         // RECENT DOWNLOADS
-        // ============================================================
         item {
             Column {
                 Row(modifier = Modifier.padding(horizontal = Dimens.screenPaddingH)) {
@@ -412,7 +395,6 @@ private fun QuickActionCard(
 private fun RecentDownloadCard(download: DownloadEntity) {
     PremiumCard(modifier = Modifier.width(140.dp)) {
         Column {
-            // Thumbnail placeholder
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -436,7 +418,11 @@ private fun RecentDownloadCard(download: DownloadEntity) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "1080p • 45 MB",
+                    text = if (download.quality != null) {
+                        "${download.quality} • ${download.fileSizeTotal / 1024 / 1024} MB"
+                    } else {
+                        "Completed"
+                    },
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
