@@ -23,9 +23,6 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-
     # ⚠️ IMPORTANT: AdMob/Firebase uses google-services.json
     # For CI builds to succeed, you need to provide this file.
     # You can add it as a GitHub Secret (base64 encoded) and decode it here.
@@ -65,7 +62,7 @@ jobs:
         EOL
 
     - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      run: gradle assembleDebug
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
