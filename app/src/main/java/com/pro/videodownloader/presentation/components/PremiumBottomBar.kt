@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.weight // ✅ Yeh import add kiya gaya hai
+import androidx.compose.foundation.layout.weight // ✅ Added Import
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,11 +48,6 @@ import com.pro.videodownloader.ui.theme.BrandGradient
 import com.pro.videodownloader.ui.theme.BrandIndigo
 import com.pro.videodownloader.ui.theme.BrandPurple
 
-/**
- * ============================================================
- * PremiumBottomBar — Glassy animated bottom navigation
- * ============================================================
- */
 @Composable
 fun PremiumBottomBar(
     navController: NavHostController,
@@ -71,7 +66,6 @@ fun PremiumBottomBar(
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        // Soft gradient glow (behind bar)
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -89,7 +83,6 @@ fun PremiumBottomBar(
                 )
         )
 
-        // The bar itself
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -154,50 +147,55 @@ private fun BottomBarItem(
 
     val interaction = remember { MutableInteractionSource() }
 
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .height(56.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick
-            ),
-        contentAlignment = Alignment.Center
+    // ✅ FIX: Box ke bajaye Row use kiya gaya hai taake 'weight' sahi kaam kare
+    Row(
+        modifier = Modifier.weight(1f),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Selected pill (gradient)
-        if (indicatorWidth > 0.dp) {
-            Box(
-                modifier = Modifier
-                    .width(indicatorWidth)
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(BrandGradient)
-            )
-        }
-
-        Column(
-            modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Box(
+            modifier = Modifier
+                .height(56.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    onClick = onClick
+                ),
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = screen.icon,
-                contentDescription = screen.title,
-                tint = iconColor,
-                modifier = Modifier.size(22.dp)
-            )
-
-            if (labelAlpha > 0f) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = screen.title,
-                    color = iconColor,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.graphicsLayer { alpha = labelAlpha }
+            if (indicatorWidth > 0.dp) {
+                Box(
+                    modifier = Modifier
+                        .width(indicatorWidth)
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(BrandGradient)
                 )
+            }
+
+            Column(
+                modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = screen.icon,
+                    contentDescription = screen.title,
+                    tint = iconColor,
+                    modifier = Modifier.size(22.dp)
+                )
+
+                if (labelAlpha > 0f) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = screen.title,
+                        color = iconColor,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.graphicsLayer { alpha = labelAlpha }
+                    )
+                }
             }
         }
     }
