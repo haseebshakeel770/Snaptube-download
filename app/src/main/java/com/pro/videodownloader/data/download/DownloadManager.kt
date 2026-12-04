@@ -1,306 +1,209 @@
-package com.pro.videodownloader.data.download
+package com.pro.videodownloader.presentation.components
 
-import android.content.Context
-import android.util.Log
-import com.pro.videodownloader.data.local.DownloadEntity
-import com.pro.videodownloader.data.repository.DownloadRepository
-import com.pro.videodownloader.utils.Constants
-import com.pro.videodownloader.utils.computePercent
-import com.pro.videodownloader.utils.getDownloadsDirectory
-import com.pro.videodownloader.utils.getMoviesDirectory
-import com.pro.videodownloader.utils.getMusicDirectory
-import com.pro.videodownloader.utils.sanitizeFileName
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import java.io.File
-import java.io.FileOutputStream
-import java.io.InputStream
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight // ✅ Added Import
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import com.pro.videodownloader.presentation.navigation.Screen
+import com.pro.videodownloader.presentation.navigation.bottomNavItems
+import com.pro.videodownloader.ui.theme.BrandBlue
+import com.pro.videodownloader.ui.theme.BrandGradient
+import com.pro.videodownloader.ui.theme.BrandIndigo
+import com.pro.videodownloader.ui.theme.BrandPurple
 
-class DownloadManager(
-    private val context: Context,
-    private val repository: DownloadRepository,
-    private val notificationHelper: DownloadNotificationHelper
+@Composable
+fun PremiumBottomBar(
+    navController: NavHostController,
+    currentRoute: String?
 ) {
+    val isDark = MaterialTheme.colorScheme.background.luminanceIsDark()
 
-    companion object {
-        private const val TAG = "DownloadManager"
-        private const val MAX_CONCURRENT_DOWNLOADS = 3
-    }
+    val surfaceColor = if (isDark) Color(0xFF16161F).copy(alpha = 0.92f)
+    else Color(0xFFFFFFFF).copy(alpha = 0.96f)
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val jobs = ConcurrentHashMap<Long, Job>()
-    private val pausedIds = ConcurrentHashMap.newKeySet<Long>()
-    private val cancelledIds = ConcurrentHashMap.newKeySet<Long>()
+    val borderColor = if (isDark) Color(0xFF2A2A3A) else Color(0xFFE5E7EB)
 
-    private val _activeIds = MutableStateFlow<Set<Long>>(emptySet())
-    val activeIds: StateFlow<Set<Long>> = _activeIds.asStateFlow()
-
-    private val httpClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(Constants.CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .readTimeout(Constants.READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .followSslRedirects(true)
-        .retryOnConnectionFailure(true)
-        .build()
-
-    suspend fun enqueue(
-        url: String,
-        fileName: String,
-        mimeType: String,
-        isAudioOnly: Boolean,
-        title: String? = null,
-        thumbnailUrl: String? = null,
-        quality: String? = null,
-        durationMs: Long = 0L
-    ): Long {
-        val sanitized = fileName.sanitizeFileName()
-        val entity = DownloadEntity(
-            url = url,
-            fileName = sanitized,
-            filePath = null,
-            mimeType = mimeType,
-            status = DownloadEntity.STATUS_PENDING,
-            isAudioOnly = isAudioOnly,
-            title = title,
-            thumbnailUrl = thumbnailUrl,
-            quality = quality,
-            durationMs = durationMs
-        )
-        val id = repository.insert(entity)
-        Log.d(TAG, "Enqueued download #$id: $sanitized")
-
-        if (_activeIds.value.size < MAX_CONCURRENT_DOWNLOADS) {
-            start(id)
-        }
-        return id
-    }
-
-    fun start(id: Long) {
-        if (jobs[id]?.isActive == true) return
-        pausedIds.remove(id)
-        cancelledIds.remove(id)
-
-        val job = scope.launch {
-            try {
-                runDownload(id)
-            } catch (t: Throwable) {
-                Log.e(TAG, "Download #$id crashed", t)
-                repository.markFailed(id, t.message ?: "Unknown error")
-            } finally {
-                jobs.remove(id)
-                _activeIds.update { it - id }
-                scheduleNext()
-            }
-        }
-        jobs[id] = job
-        _activeIds.update { it + id }
-    }
-
-    fun pause(id: Long) {
-        pausedIds.add(id)
-        jobs[id]?.cancel()
-        jobs.remove(id)
-        scope.launch {
-            repository.updateStatus(id, DownloadEntity.STATUS_PAUSED)
-        }
-        Log.d(TAG, "Paused #$id")
-    }
-
-    fun cancel(id: Long) {
-        cancelledIds.add(id)
-        jobs[id]?.cancel()
-        jobs.remove(id)
-        scope.launch {
-            repository.updateStatus(id, DownloadEntity.STATUS_CANCELLED)
-        }
-        Log.d(TAG, "Cancelled #$id")
-    }
-
-    suspend fun retry(id: Long) {
-        val existing = repository.getById(id) ?: return
-        val reset = existing.copy(
-            status = DownloadEntity.STATUS_PENDING,
-            progress = 0,
-            fileSizeDownloaded = 0L,
-            errorMessage = null,
-            updatedAt = System.currentTimeMillis()
-        )
-        repository.update(reset)
-        start(id)
-    }
-
-    suspend fun delete(id: Long) {
-        cancel(id)
-        val entity = repository.getById(id) ?: return
-        entity.filePath?.let { path ->
-            try {
-                val f = File(path)
-                if (f.exists()) f.delete()
-            } catch (e: Exception) {
-                Log.w(TAG, "Could not delete file: $path", e)
-            }
-        }
-        repository.deleteById(id)
-    }
-
-    private suspend fun runDownload(id: Long) {
-        val entity = repository.getById(id) ?: return
-        if (entity.status == DownloadEntity.STATUS_COMPLETED) return
-
-        repository.updateStatus(id, DownloadEntity.STATUS_DOWNLOADING)
-
-        val targetDir = pickDirectory(entity.isAudioOnly)
-        val finalFile = File(targetDir, entity.fileName)
-        val partialFile = File(targetDir, "${entity.fileName}.part")
-
-        val resumeFrom = if (partialFile.exists()) partialFile.length() else 0L
-
-        val requestBuilder = Request.Builder()
-            .url(entity.url)
-            .header("User-Agent", "Mozilla/5.0 (VideoDownloader/1.0)")
-
-        if (resumeFrom > 0L) {
-            requestBuilder.header("Range", "bytes=$resumeFrom-")
-        }
-
-        val response = try {
-            httpClient.newCall(requestBuilder.build()).execute()
-        } catch (t: Throwable) {
-            repository.markFailed(id, t.message ?: "Connection failed")
-            notificationHelper.showFailedNotification(entity, t.message)
-            return
-        }
-
-        response.use { resp ->
-            if (!resp.isSuccessful) {
-                val err = "HTTP ${resp.code}"
-                repository.markFailed(id, err)
-                notificationHelper.showFailedNotification(entity, err)
-                return
-            }
-
-            val body = resp.body ?: run {
-                repository.markFailed(id, "Empty response body")
-                return
-            }
-
-            val contentLength = body.contentLength()
-            
-            // ✅ FIX: Added else branch for safety
-            val totalSize = if (contentLength > 0) {
-                resumeFrom + contentLength
-            } else {
-                0L 
-            }
-
-            repository.update(
-                entity.copy(
-                    fileSizeTotal = totalSize,
-                    fileSizeDownloaded = resumeFrom,
-                    status = DownloadEntity.STATUS_DOWNLOADING
-                )
-            )
-
-            var downloaded = resumeFrom
-            var lastUpdate = System.currentTimeMillis()
-            var lastBytes = downloaded
-            var lastSpeedCalc = lastUpdate
-
-            val fos = FileOutputStream(partialFile, resumeFrom > 0L)
-            val input: InputStream = body.byteStream()
-
-            try {
-                val buffer = ByteArray(Constants.DEFAULT_BUFFER_SIZE)
-                var bytesRead: Int
-
-                while (scope.isActive && !cancelledIds.contains(id) && !pausedIds.contains(id)) {
-                    bytesRead = input.read(buffer)
-                    if (bytesRead == -1) break
-
-                    fos.write(buffer, 0, bytesRead)
-                    downloaded += bytesRead
-
-                    val now = System.currentTimeMillis()
-                    if (now - lastUpdate >= Constants.DEFAULT_PROGRESS_UPDATE_INTERVAL) {
-                        val progress = computePercent(downloaded, totalSize)
-                        repository.updateProgress(id, downloaded, progress)
-
-                        val elapsed = (now - lastSpeedCalc).coerceAtLeast(1L)
-                        val speed = ((downloaded - lastBytes) * 1000L) / elapsed
-                        lastBytes = downloaded
-                        lastSpeedCalc = now
-
-                        notificationHelper.showProgressNotification(
-                            entity.copy(
-                                fileSizeDownloaded = downloaded,
-                                fileSizeTotal = totalSize,
-                                progress = progress,
-                                status = DownloadEntity.STATUS_DOWNLOADING
-                            ),
-                            speed
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(y = 6.dp)
+                .blur(24.dp)
+                .background(
+                    brush = Brush.horizontalGradient(
+                        listOf(
+                            BrandPurple.copy(alpha = 0.25f),
+                            BrandIndigo.copy(alpha = 0.15f),
+                            BrandBlue.copy(alpha = 0.25f)
                         )
+                    ),
+                    shape = RoundedCornerShape(28.dp)
+                )
+        )
 
-                        lastUpdate = now
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(surfaceColor)
+                .border(1.dp, borderColor, RoundedCornerShape(28.dp))
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            bottomNavItems.forEach { screen ->
+                BottomBarItem(
+                    screen = screen,
+                    selected = currentRoute == screen.route,
+                    onClick = {
+                        if (currentRoute != screen.route) {
+                            navController.navigate(screen.route) {
+                                popUpTo(navController.graph.startDestinationId) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
                     }
-                }
-            } finally {
-                try { fos.flush() } catch (_: Exception) {}
-                try { fos.close() } catch (_: Exception) {}
-                try { input.close() } catch (_: Exception) {}
+                )
             }
-
-            if (cancelledIds.contains(id)) {
-                partialFile.delete()
-                return
-            }
-
-            if (pausedIds.contains(id)) {
-                Log.d(TAG, "Paused at $downloaded bytes (kept .part file)")
-                return
-            }
-
-            if (partialFile.exists()) {
-                if (finalFile.exists()) finalFile.delete()
-                val renamed = partialFile.renameTo(finalFile)
-                if (!renamed) {
-                    repository.markFailed(id, "Could not finalize file")
-                    return
-                }
-            }
-
-            repository.markCompleted(id, finalFile.absolutePath)
-            val finished = entity.copy(
-                filePath = finalFile.absolutePath,
-                fileSizeTotal = downloaded,
-                fileSizeDownloaded = downloaded,
-                progress = 100,
-                status = DownloadEntity.STATUS_COMPLETED
-            )
-            notificationHelper.showCompletedNotification(finished)
-            Log.d(TAG, "Completed #$id → ${finalFile.absolutePath}")
         }
     }
+}
 
-    private fun pickDirectory(isAudio: Boolean): File {
-        return if (isAudio) getMusicDirectory() else getMoviesDirectory()
-    }
+@Composable
+private fun BottomBarItem(
+    screen: Screen,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val iconColor by animateColorAsState(
+        targetValue = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(220),
+        label = "iconColor"
+    )
 
-    private suspend fun scheduleNext() {
-        if (_activeIds.value.size >= MAX_CONCURRENT_DOWNLOADS) return
-        delay(200L) 
+    val labelAlpha by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = tween(220),
+        label = "labelAlpha"
+    )
+
+    val indicatorWidth by animateDpAsState(
+        targetValue = if (selected) 96.dp else 0.dp,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "indicatorWidth"
+    )
+
+    val scale by animateFloatAsState(
+        targetValue = if (selected) 1f else 0.92f,
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "scale"
+    )
+
+    val interaction = remember { MutableInteractionSource() }
+
+    // ✅ FIX: Changed to Row so weight can work
+    Row(
+        modifier = Modifier.weight(1f),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .height(56.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    onClick = onClick
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (indicatorWidth > 0.dp) {
+                Box(
+                    modifier = Modifier
+                        .width(indicatorWidth)
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(BrandGradient)
+                )
+            }
+
+            Column(
+                modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = screen.icon,
+                    contentDescription = screen.title,
+                    tint = iconColor,
+                    modifier = Modifier.size(22.dp)
+                )
+
+                if (labelAlpha > 0f) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = screen.title,
+                        color = iconColor,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.graphicsLayer { alpha = labelAlpha }
+                    )
+                }
+            }
+        }
     }
+}
+
+private fun Color.luminanceIsDark(): Boolean {
+    val r = red * 0.299f
+    val g = green * 0.587f
+    val b = blue * 0.114f
+    return (r + g + b) < 0.5f
 }
