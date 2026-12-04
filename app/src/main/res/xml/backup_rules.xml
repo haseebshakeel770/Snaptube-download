@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for Android 11 and below (API 30-).
+   These rules define which files are backed up to Google Drive / cloud.
+
+   We back up user settings and download history, but EXCLUDE:
+   - Downloaded media files (videos/audio) — too large, user can re-download
+   - Cache
+   - Temporary files
+-->
+<full-backup-content>
+
+    <!-- ============================================================
+         INCLUDE — Settings (DataStore preferences)
+         ============================================================ -->
+    <include
+        domain="file"
+        path="datastore/" />
+
+    <!-- ============================================================
+         INCLUDE — Room database (download history)
+         ============================================================ -->
+    <include
+        domain="database"
+        path="video_downloader.db" />
+
+    <include
+        domain="database"
+        path="video_downloader.db-shm" />
+
+    <include
+        domain="database"
+        path="video_downloader.db-wal" />
+
+    <!-- ============================================================
+         EXCLUDE — Downloaded media files (not backed up)
+         ============================================================ -->
+    <exclude
+        domain="external"
+        path="Download/VideoDownloader/" />
+
+    <exclude
+        domain="external"
+        path="Movies/VideoDownloader/" />
+
+    <exclude
+        domain="external"
+        path="Music/VideoDownloader/" />
+
+    <!-- ============================================================
+         EXCLUDE — Cache and temp files
+         ============================================================ -->
+    <exclude
+        domain="file"
+        path="cache/" />
+
+    <exclude
+        domain="file"
+        path="temp/" />
+
+    <exclude
+        domain="file"
+        path="downloads/" />
+
+    <exclude
+        domain="file"
+        path=".tmp/" />
+
+    <!-- ============================================================
+         EXCLUDE — Shared preferences that contain transient state
+         (AdMob handles its own; we don't back up ad state)
+         ============================================================ -->
+    <exclude
+        domain="sharedpref"
+        path="admob.xml" />
+
+    <!-- ============================================================
+         INCLUDE — Any other app-specific preferences
+         ============================================================ -->
+    <include
+        domain="sharedpref"
+        path="." />
+
+</full-backup-content>
