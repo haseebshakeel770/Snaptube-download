@@ -1,7 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
+    // ❌ Hata diya gaya hai: id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
     id("com.google.gms.google-services")
 }
@@ -59,6 +59,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    // ✅ Compose Compiler Version add kiya gaya hai (Kotlin 1.9.24 ke liye)
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
 
     packaging {
