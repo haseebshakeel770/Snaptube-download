@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Notification icon — "download complete" checkmark inside a circle.
+   Single-color white for Android auto-tinting.
+   Size: 24x24dp.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+
+    <!-- Outer circle ring -->
+    <path
+        android:pathData="M12,2 C6.48,2 2,6.48 2,12 C2,17.52 6.48,22 12,22 C17.52,22 22,17.52 22,12 C22,6.48 17.52,2 12,2 Z M12,20 C7.59,20 4,16.41 4,12 C4,7.59 7.59,4 12,4 C16.41,4 20,7.59 20,12 C20,16.41 16.41,20 12,20 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Checkmark -->
+    <path
+        android:pathData="M10.5,15.5 L7,12 L8.41,10.59 L10.5,12.67 L15.59,7.58 L17,9 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
