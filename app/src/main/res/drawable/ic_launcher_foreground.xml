@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Adaptive launcher icon — FOREGROUND layer.
+   Canvas: 108x108dp. Safe zone: center 72x72dp (66%).
+   Kept minimal so it looks good when masked to circle/squircle/rounded square.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- ============================================================
+         DOWNLOAD ARROW (white, centered, within safe zone)
+         Shaft
+         ============================================================ -->
+    <path
+        android:pathData="M51,32 L57,32 L57,58 L51,58 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Arrow head -->
+    <path
+        android:pathData="M54,72 L40,58 L44.5,53.5 L54,63 L63.5,53.5 L68,58 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- ============================================================
+         BASE LINE (download tray)
+         ============================================================ -->
+    <path
+        android:pathData="M38,74 L70,74 L70,78 L38,78 Z"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.9" />
+
+    <!-- ============================================================
+         ACCENT — soft glow behind arrow (purple tint)
+         ============================================================ -->
+    <path
+        android:pathData="M54,54 m-24,0 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0"
+        android:fillAlpha="0.12">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="24">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ============================================================
+         DECORATIVE ACCENT DOTS
+         ============================================================ -->
+    <path
+        android:pathData="M76,36 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.55" />
+
+    <path
+        android:pathData="M80,46 m-1.75,0 a1.75,1.75 0 1,0 3.5,0 a1.75,1.75 0 1,0 -3.5,0"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.4" />
+
+    <path
+        android:pathData="M30,70 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.45" />
+
+</vector>
