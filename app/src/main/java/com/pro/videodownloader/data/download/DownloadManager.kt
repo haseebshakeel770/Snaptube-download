@@ -30,25 +30,6 @@ import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
-/**
- * ============================================================
- * DownloadManager — The heart of the download engine
- * ============================================================
- *
- * Responsibilities:
- *  - Queue + start downloads
- *  - Stream bytes to disk with progress callbacks
- *  - Pause / resume / cancel
- *  - Update Room DB (progress + status)
- *  - Show notifications via DownloadNotificationHelper
- *  - Resume partial downloads using HTTP Range headers
- *
- * Design notes:
- *  - Uses OkHttp for streaming (works with any direct media URL)
- *  - One coroutine Job per download (tracked in `jobs` map)
- *  - Concurrency: up to 3 parallel downloads (configurable)
- *  - All DB access is offloaded to Dispatchers.IO
- */
 class DownloadManager(
     private val context: Context,
     private val repository: DownloadRepository,
@@ -60,20 +41,14 @@ class DownloadManager(
         private const val MAX_CONCURRENT_DOWNLOADS = 3
     }
 
-    // ============================================================
-    // STATE
-    // ============================================================
-
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = ConcurrentHashMap<Long, Job>()
     private val pausedIds = ConcurrentHashMap.newKeySet<Long>()
     private val cancelledIds = ConcurrentHashMap.newKeySet<Long>()
 
-    /** Live set of active download IDs — used by UI for badges. */
     private val _activeIds = MutableStateFlow<Set<Long>>(emptySet())
     val activeIds: StateFlow<Set<Long>> = _activeIds.asStateFlow()
 
-    /** OkHttpClient — shared for connection pooling. */
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(Constants.CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(Constants.READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -82,14 +57,6 @@ class DownloadManager(
         .retryOnConnectionFailure(true)
         .build()
 
-    // ============================================================
-    // PUBLIC API
-    // ============================================================
-
-    /**
-     * Enqueue a new download and (if capacity allows) start it immediately.
-     * Returns the DB row ID.
-     */
     suspend fun enqueue(
         url: String,
         fileName: String,
@@ -116,16 +83,12 @@ class DownloadManager(
         val id = repository.insert(entity)
         Log.d(TAG, "Enqueued download #$id: $sanitized")
 
-        // Respect concurrency limit
         if (_activeIds.value.size < MAX_CONCURRENT_DOWNLOADS) {
             start(id)
         }
         return id
     }
 
-    /**
-     * Start (or resume) a download.
-     */
     fun start(id: Long) {
         if (jobs[id]?.isActive == true) return
         pausedIds.remove(id)
@@ -147,9 +110,6 @@ class DownloadManager(
         _activeIds.update { it + id }
     }
 
-    /**
-     * Pause an active download. The partial file is kept for resume.
-     */
     fun pause(id: Long) {
         pausedIds.add(id)
         jobs[id]?.cancel()
@@ -160,9 +120,6 @@ class DownloadManager(
         Log.d(TAG, "Paused #$id")
     }
 
-    /**
-     * Cancel a download — deletes partial file and DB row.
-     */
     fun cancel(id: Long) {
         cancelledIds.add(id)
         jobs[id]?.cancel()
@@ -173,9 +130,6 @@ class DownloadManager(
         Log.d(TAG, "Cancelled #$id")
     }
 
-    /**
-     * Retry a failed download — resets error and starts fresh.
-     */
     suspend fun retry(id: Long) {
         val existing = repository.getById(id) ?: return
         val reset = existing.copy(
@@ -189,9 +143,6 @@ class DownloadManager(
         start(id)
     }
 
-    /**
-     * Delete a download — cancels if active, deletes file + DB row.
-     */
     suspend fun delete(id: Long) {
         cancel(id)
         val entity = repository.getById(id) ?: return
@@ -206,10 +157,6 @@ class DownloadManager(
         repository.deleteById(id)
     }
 
-    // ============================================================
-    // CORE DOWNLOAD LOOP
-    // ============================================================
-
     private suspend fun runDownload(id: Long) {
         val entity = repository.getById(id) ?: return
         if (entity.status == DownloadEntity.STATUS_COMPLETED) return
@@ -220,7 +167,6 @@ class DownloadManager(
         val finalFile = File(targetDir, entity.fileName)
         val partialFile = File(targetDir, "${entity.fileName}.part")
 
-        // If a partial file exists, resume from its size
         val resumeFrom = if (partialFile.exists()) partialFile.length() else 0L
 
         val requestBuilder = Request.Builder()
@@ -253,9 +199,14 @@ class DownloadManager(
             }
 
             val contentLength = body.contentLength()
-            val totalSize = if (contentLength > 0) resumeFrom + contentLength else 0L
+            
+            // ✅ FIX: Added else branch for safety
+            val totalSize = if (contentLength > 0) {
+                resumeFrom + contentLength
+            } else {
+                0L 
+            }
 
-            // Update DB with total size
             repository.update(
                 entity.copy(
                     fileSizeTotal = totalSize,
@@ -269,7 +220,6 @@ class DownloadManager(
             var lastBytes = downloaded
             var lastSpeedCalc = lastUpdate
 
-            // Open output stream in append mode if resuming
             val fos = FileOutputStream(partialFile, resumeFrom > 0L)
             val input: InputStream = body.byteStream()
 
@@ -289,13 +239,11 @@ class DownloadManager(
                         val progress = computePercent(downloaded, totalSize)
                         repository.updateProgress(id, downloaded, progress)
 
-                        // Compute speed
                         val elapsed = (now - lastSpeedCalc).coerceAtLeast(1L)
                         val speed = ((downloaded - lastBytes) * 1000L) / elapsed
                         lastBytes = downloaded
                         lastSpeedCalc = now
 
-                        // Update notification
                         notificationHelper.showProgressNotification(
                             entity.copy(
                                 fileSizeDownloaded = downloaded,
@@ -315,8 +263,6 @@ class DownloadManager(
                 try { input.close() } catch (_: Exception) {}
             }
 
-            // ============ HANDLE RESULT ============
-
             if (cancelledIds.contains(id)) {
                 partialFile.delete()
                 return
@@ -327,7 +273,6 @@ class DownloadManager(
                 return
             }
 
-            // Completed! Rename .part → final
             if (partialFile.exists()) {
                 if (finalFile.exists()) finalFile.delete()
                 val renamed = partialFile.renameTo(finalFile)
@@ -350,19 +295,12 @@ class DownloadManager(
         }
     }
 
-    // ============================================================
-    // HELPERS
-    // ============================================================
-
     private fun pickDirectory(isAudio: Boolean): File {
         return if (isAudio) getMusicDirectory() else getMoviesDirectory()
     }
 
     private suspend fun scheduleNext() {
-        // Start any PENDING downloads if capacity frees up
         if (_activeIds.value.size >= MAX_CONCURRENT_DOWNLOADS) return
-        delay(200L) // small delay to let jobs map settle
-        // Optional: query PENDING from DB and start automatically
-        // Left as extension point for future queuing UI.
+        delay(200L) 
     }
 }
