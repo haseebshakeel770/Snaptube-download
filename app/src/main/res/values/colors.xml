@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================================
+         BRAND — Premium Purple / Blue / Black
+         ============================================================ -->
+    <color name="brand_purple">#8B5CF6</color>
+    <color name="brand_purple_light">#A78BFA</color>
+    <color name="brand_purple_dark">#6D28D9</color>
+    <color name="brand_blue">#3B82F6</color>
+    <color name="brand_blue_light">#60A5FA</color>
+    <color name="brand_blue_dark">#1D4ED8</color>
+    <color name="brand_cyan">#06B6D4</color>
+    <color name="brand_pink">#EC4899</color>
+
+    <!-- ============================================================
+         DARK THEME
+         ============================================================ -->
+    <color name="dark_background">#0A0A0F</color>
+    <color name="dark_surface">#12121A</color>
+    <color name="dark_surface_variant">#1A1A26</color>
+    <color name="dark_surface_elevated">#22222F</color>
+    <color name="dark_card">#16161F</color>
+    <color name="dark_card_elevated">#1E1E2A</color>
+    <color name="dark_border">#2A2A3A</color>
+    <color name="dark_divider">#1F1F2E</color>
+    <color name="dark_on_background">#F5F5FA</color>
+    <color name="dark_on_surface">#E8E8F0</color>
+    <color name="dark_on_surface_variant">#9CA3AF</color>
+    <color name="dark_on_surface_muted">#6B7280</color>
+
+    <!-- ============================================================
+         LIGHT THEME
+         ============================================================ -->
+    <color name="light_background">#FAFAFC</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_surface_variant">#F3F4F8</color>
+    <color name="light_surface_elevated">#FFFFFF</color>
+    <color name="light_card">#FFFFFF</color>
+    <color name="light_card_elevated">#FFFFFF</color>
+    <color name="light_border">#E5E7EB</color>
+    <color name="light_divider">#F1F2F6</color>
+    <color name="light_on_background">#0A0A0F</color>
+    <color name="light_on_surface">#12121A</color>
+    <color name="light_on_surface_variant">#4B5563</color>
+    <color name="light_on_surface_muted">#9CA3AF</color>
+
+    <!-- ============================================================
+         GRADIENTS (used in Compose directly, defined here for fallback)
+         ============================================================ -->
+    <color name="gradient_start">#8B5CF6</color>
+    <color name="gradient_center">#6366F1</color>
+    <color name="gradient_end">#3B82F6</color>
+    <color name="gradient_dark_start">#6D28D9</color>
+    <color name="gradient_dark_end">#1D4ED8</color>
+    <color name="gradient_aurora_1">#8B5CF6</color>
+    <color name="gradient_aurora_2">#3B82F6</color>
+    <color name="gradient_aurora_3">#06B6D4</color>
+
+    <!-- ============================================================
+         SEMANTIC COLORS
+         ============================================================ -->
+    <color name="success">#10B981</color>
+    <color name="success_light">#34D399</color>
+    <color name="success_dark">#059669</color>
+    <color name="warning">#F59E0B</color>
+    <color name="warning_light">#FBBF24</color>
+    <color name="error">#EF4444</color>
+    <color name="error_light">#F87171</color>
+    <color name="error_dark">#DC2626</color>
+    <color name="info">#3B82F6</color>
+
+    <!-- ============================================================
+         STATUS (for download states)
+         ============================================================ -->
+    <color name="status_pending">#9CA3AF</color>
+    <color name="status_downloading">#3B82F6</color>
+    <color name="status_paused">#F59E0B</color>
+    <color name="status_completed">#10B981</color>
+    <color name="status_failed">#EF4444</color>
+    <color name="status_cancelled">#6B7280</color>
+
+    <!-- ============================================================
+         OVERLAYS / SCRIMS
+         ============================================================ -->
+    <color name="scrim_light">#0A0A0F</color>
+    <color name="scrim_dark">#000000</color>
+    <color name="overlay_soft">#33000000</color>
+    <color name="overlay_medium">#66000000</color>
+    <color name="overlay_strong">#99000000</color>
+    <color name="white_10">#1AFFFFFF</color>
+    <color name="white_20">#33FFFFFF</color>
+    <color name="white_40">#66FFFFFF</color>
+    <color name="white_60">#99FFFFFF</color>
+    <color name="black_20">#33000000</color>
+    <color name="black_40">#66000000</color>
+    <color name="black_60">#99000000</color>
+
+    <!-- ============================================================
+         SPLASH SCREEN
+         ============================================================ -->
+    <color name="splash_background">#0A0A0F</color>
+    <color name="splash_icon_tint">#8B5CF6</color>
+
+    <!-- ============================================================
+         COMMON
+         ============================================================ -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="ripple_light">#208B5CF6</color>
+    <color name="ripple_dark">#408B5CF6</color>
+</resources>
