@@ -1,11 +1,16 @@
 package com.pro.videodownloader.data.download
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.pro.videodownloader.VideoDownloaderApp
 import com.pro.videodownloader.utils.Constants
@@ -22,14 +27,6 @@ import kotlinx.coroutines.launch
  *
  * Keeps the download running in the foreground so Android doesn't
  * kill it when the app goes to background.
- *
- * Handles actions from notifications:
- *  - ACTION_PAUSE: pause the download
- *  - ACTION_CANCEL: cancel and remove
- *  - ACTION_START: start (used rarely)
- *
- * Since minSdk = 26, we declare foregroundServiceType="dataSync"
- * in the manifest to comply with Android 14 requirements.
  */
 class DownloadForegroundService : Service() {
 
@@ -45,14 +42,19 @@ class DownloadForegroundService : Service() {
         val action = intent?.action
         val downloadId = intent?.getLongExtra(Constants.EXTRA_DOWNLOAD_ID, -1L) ?: -1L
 
+        // ✅ FIX: startForeground ke liye ek placeholder notification banaya gaya hai
+        val placeholderNotification = createPlaceholderNotification()
+
         // Enter foreground immediately (Android 12+ requires this within 5s)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ServiceCompat.startForeground(
                 this,
                 downloadId.toInt().coerceAtLeast(1),
-                null,
+                placeholderNotification,
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
             )
+        } else {
+            startForeground(downloadId.toInt().coerceAtLeast(1), placeholderNotification)
         }
 
         val app = application as VideoDownloaderApp
@@ -81,6 +83,25 @@ class DownloadForegroundService : Service() {
         }
 
         return START_NOT_STICKY
+    }
+
+    /**
+     * Creates a minimal placeholder notification required to start foreground service.
+     */
+    private fun createPlaceholderNotification(): Notification {
+        val channelId = Constants.CHANNEL_DOWNLOADS
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(channelId, "Downloads", NotificationManager.IMPORTANCE_LOW)
+            notificationManager.createNotificationChannel(channel)
+        }
+
+        return NotificationCompat.Builder(this, channelId)
+            .setContentTitle("Preparing download...")
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
     }
 
     /**
