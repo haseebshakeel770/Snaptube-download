@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Notification icon — audio / music note.
+   Single-color white for Android auto-tinting.
+   Size: 24x24dp.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+
+    <!-- Music note head (bottom-left circle) -->
+    <path
+        android:pathData="M9,17 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Music note stem -->
+    <path
+        android:pathData="M11,4 L13,4 L13,17 L11,17 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Music note flag -->
+    <path
+        android:pathData="M13,4 L19,6 L19,9 L13,7 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
