@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Notification icon — single-color download arrow.
+   Must be white/alpha only (Android tints it automatically).
+   Size: 24x24dp.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+
+    <!-- Shaft -->
+    <path
+        android:pathData="M11,4 L13,4 L13,14 L11,14 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Arrow head -->
+    <path
+        android:pathData="M12,19 L5.5,12.5 L7,11 L12,16 L17,11 L18.5,12.5 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Base tray -->
+    <path
+        android:pathData="M5,20 L19,20 L19,22 L5,22 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
