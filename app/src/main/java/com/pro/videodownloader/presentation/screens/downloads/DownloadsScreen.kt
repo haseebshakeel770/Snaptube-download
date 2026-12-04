@@ -4,7 +4,6 @@ import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,18 +21,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,6 +40,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,35 +62,21 @@ import com.pro.videodownloader.ui.theme.Error
 import com.pro.videodownloader.ui.theme.Success
 import com.pro.videodownloader.ui.theme.Warning
 import com.pro.videodownloader.utils.formatFileSize
-import com.pro.videodownloader.utils.formatRelativeTime
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.io.File
 
-/**
- * ============================================================
- * DownloadsScreen — Manage all downloads
- * ============================================================
- * Tabs: All / Active / Completed / Failed / Videos / Audio
- * Live updates from Room via Flow.
- */
 @Composable
 fun DownloadsScreen(
     onOpenPlayer: (String) -> Unit
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as VideoDownloaderApp
-    val scope = remember { CoroutineScope(Dispatchers.Main) }
+    val scope = rememberCoroutineScope()
 
-    // Collect all downloads
     val downloads by app.downloadRepository.observeAll().collectAsState(initial = emptyList())
-    
-    // Filter state
     var selectedTab by remember { mutableStateOf("All") }
     val tabs = listOf("All", "Active", "Completed", "Failed", "Videos", "Audio")
 
-    // Apply filter
     val filteredDownloads = when (selectedTab) {
         "Active" -> downloads.filter { 
             it.status == DownloadEntity.STATUS_DOWNLOADING || 
@@ -113,9 +96,7 @@ fun DownloadsScreen(
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
     ) {
-        // ============================================================
         // HEADER
-        // ============================================================
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -141,9 +122,7 @@ fun DownloadsScreen(
             }
         }
 
-        // ============================================================
         // TABS
-        // ============================================================
         LazyRow(
             contentPadding = PaddingValues(horizontal = Dimens.screenPaddingH),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -153,9 +132,7 @@ fun DownloadsScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(
-                            if (isSelected) BrandPurple else MaterialTheme.colorScheme.surfaceVariant
-                        )
+                        .background(if (isSelected) BrandPurple else MaterialTheme.colorScheme.surfaceVariant)
                         .clickable { selectedTab = tab }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
@@ -171,9 +148,7 @@ fun DownloadsScreen(
 
         Spacer(Modifier.height(Dimens.spaceLG))
 
-        // ============================================================
         // LIST
-        // ============================================================
         if (filteredDownloads.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 EmptyState(
@@ -185,19 +160,13 @@ fun DownloadsScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = Dimens.screenPaddingH,
-                    end = Dimens.screenPaddingH,
-                    bottom = 90.dp
-                ),
+                contentPadding = PaddingValues(start = Dimens.screenPaddingH, end = Dimens.screenPaddingH, bottom = 90.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(filteredDownloads, key = { it.id }) { download ->
                     DownloadItem(
                         download = download,
-                        onOpen = { path ->
-                            if (path.isNotBlank()) onOpenPlayer(path)
-                        },
+                        onOpen = { path -> if (path.isNotBlank()) onOpenPlayer(path) },
                         onPause = { app.downloadManager.pause(download.id) },
                         onResume = { app.downloadManager.start(download.id) },
                         onCancel = { app.downloadManager.cancel(download.id) },
@@ -220,6 +189,8 @@ private fun DownloadItem(
     onRetry: () -> Unit,
     onDelete: () -> Unit
 ) {
+    // ✅ FIX: Context ko yahan declare kiya taake share function kaam kare
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     
     val statusColor = when (download.status) {
@@ -244,7 +215,6 @@ private fun DownloadItem(
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Icon
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -261,7 +231,6 @@ private fun DownloadItem(
                 
                 Spacer(Modifier.width(12.dp))
                 
-                // Details
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = download.fileName,
@@ -272,7 +241,6 @@ private fun DownloadItem(
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(4.dp))
-                    
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = download.status,
@@ -296,54 +264,35 @@ private fun DownloadItem(
                     }
                 }
 
-                // Actions (Quick)
                 if (download.status == DownloadEntity.STATUS_DOWNLOADING) {
-                    IconButton(onClick = onPause) {
-                        Icon(Icons.Filled.Pause, "Pause", tint = Warning)
-                    }
+                    IconButton(onClick = onPause) { Icon(Icons.Filled.Pause, "Pause", tint = Warning) }
                 } else if (download.status == DownloadEntity.STATUS_PAUSED) {
-                    IconButton(onClick = onResume) {
-                        Icon(Icons.Filled.PlayArrow, "Resume", tint = BrandBlue)
-                    }
+                    IconButton(onClick = onResume) { Icon(Icons.Filled.PlayArrow, "Resume", tint = BrandBlue) }
                 } else if (download.status == DownloadEntity.STATUS_FAILED) {
-                    IconButton(onClick = onRetry) {
-                        Icon(Icons.Filled.Refresh, "Retry", tint = BrandBlue)
-                    }
+                    IconButton(onClick = onRetry) { Icon(Icons.Filled.Refresh, "Retry", tint = BrandBlue) }
                 } else if (download.status == DownloadEntity.STATUS_COMPLETED) {
-                    IconButton(onClick = onDelete) {
-                        Icon(Icons.Filled.Delete, "Delete", tint = Error)
-                    }
+                    IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Delete", tint = Error) }
                 }
             }
 
-            // Progress Bar
             if (download.status == DownloadEntity.STATUS_DOWNLOADING) {
                 Spacer(Modifier.height(12.dp))
                 LinearProgressIndicator(
                     progress = { download.progress / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
                     color = BrandBlue,
                     trackColor = BrandBlue.copy(alpha = 0.2f)
                 )
             }
 
-            // Expanded actions
             AnimatedVisibility(visible = expanded) {
                 Column {
                     Spacer(Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         if (download.status == DownloadEntity.STATUS_DOWNLOADING) {
                             ActionText("Cancel", Error, onCancel)
                         } else if (download.status == DownloadEntity.STATUS_COMPLETED) {
                             ActionText("Share", BrandPurple) {
-                                // Share logic (FileProvider)
-                                val context = androidx.compose.ui.platform.LocalContext.current
                                 val file = File(download.filePath ?: return@ActionText)
                                 if (file.exists()) {
                                     val uri = androidx.core.content.FileProvider.getUriForFile(
