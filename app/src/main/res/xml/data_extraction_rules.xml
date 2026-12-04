@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Data extraction rules for Android 12+ (API 31+).
+
+   Two scenarios are handled here:
+   1. CLOUD BACKUP — what gets backed up to Google's servers
+   2. DEVICE TRANSFER — what gets transferred when user switches phones
+
+   Same logic as backup_rules.xml (Android 11-), but with modern API:
+   - Include settings + download history DB
+   - Exclude actual downloaded media files (too large)
+   - Exclude cache/temp
+-->
+<data-extraction-rules>
+
+    <!-- ============================================================
+         CLOUD BACKUP
+         ============================================================ -->
+    <cloud-backup>
+
+        <!-- ---------- INCLUDE ---------- -->
+        <include
+            domain="file"
+            path="datastore/" />
+
+        <include
+            domain="database"
+            path="video_downloader.db" />
+
+        <include
+            domain="database"
+            path="video_downloader.db-shm" />
+
+        <include
+            domain="database"
+            path="video_downloader.db-wal" />
+
+        <include
+            domain="sharedpref"
+            path="." />
+
+        <!-- ---------- EXCLUDE ---------- -->
+        <!-- Downloaded media (too large, user can re-download) -->
+        <exclude
+            domain="external"
+            path="Download/VideoDownloader/" />
+
+        <exclude
+            domain="external"
+            path="Movies/VideoDownloader/" />
+
+        <exclude
+            domain="external"
+            path="Music/VideoDownloader/" />
+
+        <!-- App-internal downloaded files -->
+        <exclude
+            domain="file"
+            path="downloads/" />
+
+        <!-- Cache -->
+        <exclude
+            domain="file"
+            path="cache/" />
+
+        <exclude
+            domain="file"
+            path="temp/" />
+
+        <exclude
+            domain="file"
+            path=".tmp/" />
+
+        <!-- AdMob internal state -->
+        <exclude
+            domain="sharedpref"
+            path="admob.xml" />
+
+    </cloud-backup>
+
+    <!-- ============================================================
+         DEVICE-TO-DEVICE TRANSFER
+         When user switches phones, include only essential app data.
+         ============================================================ -->
+    <device-transfer>
+
+        <!-- ---------- INCLUDE ---------- -->
+        <include
+            domain="file"
+            path="datastore/" />
+
+        <include
+            domain="database"
+            path="video_downloader.db" />
+
+        <include
+            domain="database"
+            path="video_downloader.db-shm" />
+
+        <include
+            domain="database"
+            path="video_downloader.db-wal" />
+
+        <include
+            domain="sharedpref"
+            path="." />
+
+        <!-- ---------- EXCLUDE ---------- -->
+        <exclude
+            domain="external"
+            path="Download/VideoDownloader/" />
+
+        <exclude
+            domain="external"
+            path="Movies/VideoDownloader/" />
+
+        <exclude
+            domain="external"
+            path="Music/VideoDownloader/" />
+
+        <exclude
+            domain="file"
+            path="downloads/" />
+
+        <exclude
+            domain="file"
+            path="cache/" />
+
+        <exclude
+            domain="file"
+            path="temp/" />
+
+        <exclude
+            domain="sharedpref"
+            path="admob.xml" />
+
+    </device-transfer>
+
+</data-extraction-rules>
